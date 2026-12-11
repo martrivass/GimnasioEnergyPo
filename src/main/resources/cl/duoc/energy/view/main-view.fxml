@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="cl.duoc.energy.controller.MainController">
+
+    <!-- I4: Indicadores permanentes en la vista principal -->
+    <top>
+        <HBox spacing="18" alignment="CENTER_LEFT" styleClass="header-bar">
+            <Label text="GIMNASIO ENERGY" styleClass="brand-title"/>
+            <Label fx:id="lblTotalRegistrados" text="Elementos registrados: 0" styleClass="kpi-badge-count"/>
+            <Label fx:id="lblSumaTotalCLP" text="Suma total: $0 CLP" styleClass="kpi-badge-money"/>
+            <Label fx:id="lblCuposActivos" text="Cupos vigentes: Sala 0/20 | Grupal 0/12 | Personal 0/6" styleClass="kpi-badge-info"/>
+        </HBox>
+    </top>
+
+    <center>
+        <VBox spacing="12">
+            <padding>
+                <Insets top="14" right="16" bottom="14" left="16"/>
+            </padding>
+
+            <!-- Barra de búsqueda en tiempo real (RF3) y acciones CRUD (RF1, RF4, RF5) -->
+            <HBox spacing="10" alignment="CENTER_LEFT" styleClass="section-card">
+                <Label text="Buscar (código o socio):" style="-fx-font-weight: bold;"/>
+                <TextField fx:id="txtBuscar" promptText="Ej: GE-0101, 18456123-4 o Camila..." prefWidth="250"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="+ Nuevo Servicio" onAction="#onAbrirFormularioNuevo" styleClass="btn-success"/>
+                <Button text="Editar Seleccionado" onAction="#onAbrirFormularioEditar" styleClass="btn-primary"/>
+                <Button text="Avanzar Estado" onAction="#onAvanzarEstado" styleClass="btn-secondary"/>
+                <Button text="Eliminar" onAction="#onEliminarServicio" styleClass="btn-danger"/>
+                <Button text="Reporte General" onAction="#onGenerarReporteGeneral" styleClass="btn-secondary"/>
+            </HBox>
+
+            <!-- Tabla principal (RF2) -->
+            <TableView fx:id="tblServicios" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colCodigo" text="Código" prefWidth="85"/>
+                    <TableColumn fx:id="colTipo" text="Tipo Plan" prefWidth="140"/>
+                    <TableColumn fx:id="colDetalle" text="Detalle Subtipo" prefWidth="150"/>
+                    <TableColumn fx:id="colSocio" text="Socio Asociado" prefWidth="195"/>
+                    <TableColumn fx:id="colDuracion" text="Duración" prefWidth="80"/>
+                    <TableColumn fx:id="colJornada" text="Jornada" prefWidth="80"/>
+                    <TableColumn fx:id="colEvaluacion" text="Eval." prefWidth="55"/>
+                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="90"/>
+                    <TableColumn fx:id="colHoras" text="Carga Est." prefWidth="85"/>
+                    <TableColumn fx:id="colCosto" text="Valor Calculado" prefWidth="115"/>
+                </columns>
+            </TableView>
+
+            <!-- Panel de detalle / reporte -->
+            <TextArea fx:id="txtResumen" prefRowCount="4" editable="false"
+                      promptText="Seleccione un servicio de la tabla para ver su resumen polimórfico o presione 'Reporte General'..."/>
+        </VBox>
+    </center>
+</BorderPane>
