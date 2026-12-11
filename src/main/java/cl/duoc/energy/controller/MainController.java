@@ -19,15 +19,15 @@ import java.util.Optional;
 
 public class MainController {
 
-    // Indicadores permanentes
+
     @FXML private Label lblTotalRegistrados;
     @FXML private Label lblSumaTotalCLP;
     @FXML private Label lblCuposActivos;
 
-    // Búsqueda en tiempo real
+
     @FXML private TextField txtBuscar;
 
-    // Tabla principal (RF2)
+
     @FXML private TableView<ServicioGimnasio> tblServicios;
     @FXML private TableColumn<ServicioGimnasio, String> colCodigo;
     @FXML private TableColumn<ServicioGimnasio, String> colTipo;
