@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="cl.duoc.energy.controller.FormularioServicioController"
+      spacing="12" prefWidth="650">
+    <padding>
+        <Insets top="16" right="18" bottom="16" left="18"/>
+    </padding>
+
+    <Label fx:id="lblTituloFormulario" text="Registrar Nuevo Servicio" styleClass="form-title"/>
+
+    <!-- RF1: Asociar socio existente o registrar uno nuevo en el momento -->
+    <VBox spacing="8" styleClass="section-card">
+        <Label text="1. Datos del Socio (Entidad Relacionada)" style="-fx-font-weight: bold;"/>
+        <HBox spacing="16" alignment="CENTER_LEFT">
+            <RadioButton fx:id="rbSocioExistente" text="Socio ya registrado:"/>
+            <ComboBox fx:id="cmbSocioExistente" prefWidth="360"/>
+        </HBox>
+        <RadioButton fx:id="rbSocioNuevo" text="Registrar nuevo socio en este momento"/>
+        <HBox fx:id="boxNuevoSocio1" spacing="10" alignment="CENTER_LEFT">
+            <Label text="RUT:"/>
+            <TextField fx:id="txtRutSocio" promptText="18456123-4" prefWidth="120"/>
+            <Label text="Nombre completo:"/>
+            <TextField fx:id="txtNombreSocio" promptText="Nombre y apellidos" prefWidth="310"/>
+        </HBox>
+        <HBox fx:id="boxNuevoSocio2" spacing="10" alignment="CENTER_LEFT">
+            <Label text="Teléfono (9 díg.):"/>
+            <TextField fx:id="txtTelefonoSocio" promptText="987654321" prefWidth="120"/>
+            <Label text="Correo electrónico:"/>
+            <TextField fx:id="txtCorreoSocio" promptText="socio@correo.cl" prefWidth="280"/>
+        </HBox>
+    </VBox>
+
+    <!-- C1, C5, C6: Datos comunes del ServicioGimnasio -->
+    <VBox spacing="8" styleClass="section-card">
+        <Label text="2. Datos Generales del Servicio" style="-fx-font-weight: bold;"/>
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <Label text="Código (GE-XXXX):"/>
+            <TextField fx:id="txtCodigo" promptText="GE-0103" prefWidth="105"/>
+            <Label text="Tipo de plan:"/>
+            <ComboBox fx:id="cmbTipoServicio" prefWidth="195"/>
+            <Label text="Duración (1-12):"/>
+            <Spinner fx:id="spnDuracion" prefWidth="75"/>
+        </HBox>
+        <HBox spacing="14" alignment="CENTER_LEFT">
+            <Label text="Jornada:"/>
+            <ComboBox fx:id="cmbJornada" prefWidth="115"/>
+            <CheckBox fx:id="chkEvaluacion" text="Evaluación física inicial (+$10.000)"/>
+            <Label text="Estado:"/>
+            <ComboBox fx:id="cmbEstado" prefWidth="120"/>
+        </HBox>
+    </VBox>
+
+    <!-- RF6: Solo quedan habilitados los datos propios del tipo seleccionado -->
+    <VBox spacing="8" styleClass="section-card">
+        <Label text="3. Datos Propios según Tipo de Plan" style="-fx-font-weight: bold;"/>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Sala de Máquinas -> Días/sem (1-7):" prefWidth="215"/>
+            <Spinner fx:id="spnDiasSemana" prefWidth="80"/>
+            <Label text="Nivel acceso:"/>
+            <ComboBox fx:id="cmbNivelAcceso" prefWidth="150"/>
+        </HBox>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Clase Grupal -> Sesiones/mes (1-30):" prefWidth="215"/>
+            <Spinner fx:id="spnSesionesMensuales" prefWidth="80"/>
+            <Label text="Disciplina:"/>
+            <ComboBox fx:id="cmbDisciplina" prefWidth="150"/>
+        </HBox>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Entrenamiento Personal -> Hrs/sem:" prefWidth="215"/>
+            <Spinner fx:id="spnHorasSemanales" prefWidth="80"/>
+            <Label text="Objetivo:"/>
+            <ComboBox fx:id="cmbObjetivo" prefWidth="150"/>
+        </HBox>
+    </VBox>
+
+    <HBox spacing="12" alignment="CENTER_RIGHT">
+        <Button text="Cancelar" onAction="#onCancelar" styleClass="btn-secondary"/>
+        <Button text="Guardar en Base de Datos" onAction="#onGuardar" styleClass="btn-success"/>
+    </HBox>
+</VBox>
