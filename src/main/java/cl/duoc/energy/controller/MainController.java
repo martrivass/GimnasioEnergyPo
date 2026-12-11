@@ -174,3 +174,46 @@ public class MainController {
                 mostrarAlerta(Alert.AlertType.ERROR, "Error al eliminar", e.getMessage());
             }
         }
+
+    }
+
+    @FXML
+    public void onGenerarReporteGeneral() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== REPORTE DE PLANES CONTRATADOS - GIMNASIO ENERGY === ");
+        sb.append("Total de servicios registrados: ").append(repository.getTotalElementosRegistrados()).append(" ");
+        sb.append(String.format("Suma total valor calculado: $%,d CLP%n", repository.getSumaTotalCostosCLP()));
+        sb.append(String.format("Cupos vigentes (no finalizados) -> Sala Máquinas: %d/20 | Clase Grupal: %d/12 | Entrenamiento Personal: %d/6%n%n",
+                repository.contarActivosPorTipo("SALA_MAQUINAS"),
+                repository.contarActivosPorTipo("CLASE_GRUPAL"),
+                repository.contarActivosPorTipo("ENTRENAMIENTO_PERSONAL")));
+
+        for (ServicioGimnasio s : repository.listarTodos()) {
+            sb.append("• ").append(s.generarResumenPlan())
+                    .append(" | Horas estimadas: ").append(s.calcularHorasMensualesEstimadas()).append(" hrs/mes");
+        }
+        txtResumen.setText(sb.toString());
+    }
+
+    private void refrescarVista() {
+        listaMaestra.setAll(repository.listarTodos());
+        aplicarFiltroTiempoReal(txtBuscar.getText());
+        tblServicios.refresh();
+
+
+        lblTotalRegistrados.setText("Elementos registrados: " + repository.getTotalElementosRegistrados());
+        lblSumaTotalCLP.setText(String.format("Suma total: $%,d CLP", repository.getSumaTotalCostosCLP()));
+        lblCuposActivos.setText(String.format("Cupos vigentes: Sala %d/20 | Grupal %d/12 | Personal %d/6",
+                repository.contarActivosPorTipo("SALA_MAQUINAS"),
+                repository.contarActivosPorTipo("CLASE_GRUPAL"),
+                repository.contarActivosPorTipo("ENTRENAMIENTO_PERSONAL")));
+    }
+
+    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
+        Alert alert = new Alert(tipo);
+        alert.setTitle(titulo);
+        alert.setHeaderText(null);
+        alert.setContentText(mensaje);
+        alert.showAndWait();
+    }
+}
