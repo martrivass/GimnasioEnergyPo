@@ -88,3 +88,92 @@ public class FormularioServicioController {
         actualizarModoSocio();
     }
 
+    public void inicializarDatos(ServicioRepository repository, ServicioGimnasio servicioAEditar) {
+        this.repository = repository;
+        this.servicioOriginal = servicioAEditar;
+
+        cmbSocioExistente.setItems(FXCollections.observableArrayList(repository.listarSocios()));
+        if (!cmbSocioExistente.getItems().isEmpty()) {
+            cmbSocioExistente.getSelectionModel().selectFirst();
+        } else {
+            rbSocioNuevo.setSelected(true);
+            rbSocioExistente.setDisable(true);
+        }
+
+        if (servicioAEditar == null) {
+            lblTituloFormulario.setText("Registrar Nuevo Servicio de Gimnasio");
+            txtCodigo.setDisable(false);
+            cmbEstado.setValue("Inscrito");
+            cmbEstado.setDisable(true); // : Todo se registra en el primer estado
+        } else {
+            lblTituloFormulario.setText("Editar Servicio " + servicioAEditar.getCodigoInscripcion());
+            txtCodigo.setText(servicioAEditar.getCodigoInscripcion());
+            txtCodigo.setDisable(true);
+
+            rbSocioExistente.setSelected(true);
+            cmbSocioExistente.setValue(servicioAEditar.getSocio());
+
+            spnDuracion.getValueFactory().setValue(servicioAEditar.getDuracionMeses());
+            cmbJornada.setValue(servicioAEditar.getJornadaAcceso());
+            chkEvaluacion.setSelected(servicioAEditar.isEvaluacionFisica());
+            cmbEstado.setValue(servicioAEditar.getEstado());
+            cmbEstado.setDisable(false);
+
+            if (servicioAEditar instanceof SalaMaquinas sm) {
+                cmbTipoServicio.setValue("Sala de Máquinas");
+                spnDiasSemana.getValueFactory().setValue(sm.getDiasPorSemana());
+                cmbNivelAcceso.setValue(sm.getNivelAcceso());
+            } else if (servicioAEditar instanceof ClaseGrupal cg) {
+                cmbTipoServicio.setValue("Clase Grupal");
+                spnSesionesMensuales.getValueFactory().setValue(cg.getSesionesMensuales());
+                cmbDisciplina.setValue(cg.getDisciplina());
+            } else if (servicioAEditar instanceof EntrenamientoPersonal ep) {
+                cmbTipoServicio.setValue("Entrenamiento Personal");
+                spnHorasSemanales.getValueFactory().setValue(ep.getHorasSemanales());
+                cmbObjetivo.setValue(ep.getObjetivo());
+            }
+            habilitarCamposPorTipo(cmbTipoServicio.getValue());
+        }
+    }
+
+    private void actualizarModoSocio() {
+        boolean esNuevo = rbSocioNuevo.isSelected();
+        cmbSocioExistente.setDisable(esNuevo);
+        boxNuevoSocio1.setDisable(!esNuevo);
+        boxNuevoSocio2.setDisable(!esNuevo);
+    }
+
+    // Al elegir el tipo, solo quedan habilitados los datos propios de ese tipo
+    private void habilitarCamposPorTipo(String tipo) {
+        boolean esSala = "Sala de Máquinas".equals(tipo);
+        boolean esClase = "Clase Grupal".equals(tipo);
+        boolean esPersonal = "Entrenamiento Personal".equals(tipo);
+
+        spnDiasSemana.setDisable(!esSala);
+        cmbNivelAcceso.setDisable(!esSala);
+
+        spnSesionesMensuales.setDisable(!esClase);
+        cmbDisciplina.setDisable(!esClase);
+
+        spnHorasSemanales.setDisable(!esPersonal);
+        cmbObjetivo.setDisable(!esPersonal);
+    }
+
+    @FXML
+    public void onGuardar() {
+        try {
+            boolean crearSocioNuevo = rbSocioNuevo.isSelected();
+            Socio socioAsociado;
+            if (crearSocioNuevo) {
+                socioAsociado = new Socio(
+                        txtRutSocio.getText(),
+                        txtNombreSocio.getText(),
+                        txtTelefonoSocio.getText(),
+                        txtCorreoSocio.getText()
+                );
+            } else {
+                socioAsociado = cmbSocioExistente.getValue();
+                if (socioAsociado == null) {
+                    throw new ValidacionNegocioException("Debe seleccionar un socio existente o marcar 'Registrar nuevo socio'.");
+                }
+            }
