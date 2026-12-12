@@ -52,5 +52,38 @@ public class ClaseGrupal extends ServicioGimnasio {
         return "CLASE_GRUPAL";
     }
 
+    @Override
+    public String getTipoNombre() {
+        return "Clase Grupal";
+    }
+
+    @Override
+    public String getDetalleEspecifico() {
+        return sesionesMensuales + " ses/mes - " + disciplina;
+    }
+
+    public int getSesionesMensuales() {
+        return sesionesMensuales;
+    }
+
+    public void setSesionesMensuales(int sesionesMensuales) {
+        if (sesionesMensuales < 1 || sesionesMensuales > 30) {
+            throw new ValidacionNegocioException("Para Clase Grupal, las sesiones mensuales deben estar entre 1 y 30.");
+        }
+        this.sesionesMensuales = sesionesMensuales;
+        recalcularCostoBase();
+    }
+
+    public String getDisciplina() {
+        return disciplina;
+    }
+
+    public void setDisciplina(String disciplina) {
+        if (disciplina == null || disciplina.isBlank() || !DISCIPLINAS_VALIDAS.contains(disciplina.trim())) {
+            throw new ValidacionNegocioException("Disciplina inválida: seleccione CrossFit, Spinning, Zumba o Funcional.");
+        }
+        this.disciplina = disciplina.trim();
+        recalcularCostoBase();
+    }
 }
 
