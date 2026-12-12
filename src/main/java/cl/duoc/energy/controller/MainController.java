@@ -19,15 +19,15 @@ import java.util.Optional;
 
 public class MainController {
 
-    // Indicadores permanentes
+
     @FXML private Label lblTotalRegistrados;
     @FXML private Label lblSumaTotalCLP;
     @FXML private Label lblCuposActivos;
 
-    // Búsqueda en tiempo real
+
     @FXML private TextField txtBuscar;
 
-    // Tabla principal (RF2)
+
     @FXML private TableView<ServicioGimnasio> tblServicios;
     @FXML private TableColumn<ServicioGimnasio, String> colCodigo;
     @FXML private TableColumn<ServicioGimnasio, String> colTipo;
@@ -90,3 +90,130 @@ public class MainController {
         });
     }
 
+    @FXML
+    public void onAbrirFormularioNuevo() {
+        abrirFormularioSecundario(null);
+    }
+
+
+    @FXML
+    public void onAbrirFormularioEditar() {
+        ServicioGimnasio seleccionado = tblServicios.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Selección requerida", "Seleccione un servicio de la tabla para editar.");
+            return;
+        }
+        abrirFormularioSecundario(seleccionado);
+    }
+
+    private void abrirFormularioSecundario(ServicioGimnasio servicioAEditar) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/cl/duoc/energy/view/formulario-servicio.fxml"));
+            Scene scene = new Scene(loader.load());
+            scene.getStylesheets().add(getClass().getResource("/cl/duoc/energy/css/estilos.css").toExternalForm());
+
+            FormularioServicioController formController = loader.getController();
+            formController.inicializarDatos(repository, servicioAEditar);
+
+            Stage modal = new Stage();
+            modal.setTitle(servicioAEditar == null ? "Registrar Nuevo Servicio" : "Editar Servicio " + servicioAEditar.getCodigoInscripcion());
+            modal.initModality(Modality.APPLICATION_MODAL);
+            modal.initOwner(tblServicios.getScene().getWindow());
+            modal.setScene(scene);
+            modal.setResizable(false);
+            modal.showAndWait();
+
+            if (formController.isGuardadoExitoso()) {
+                refrescarVista();
+                if (formController.getServicioProcesado() != null) {
+                    txtResumen.setText(formController.getServicioProcesado().generarResumenPlan());
+                }
+            }
+        } catch (IOException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error de interfaz", "No se pudo abrir el formulario secundario: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    public void onAvanzarEstado() {
+        ServicioGimnasio seleccionado = tblServicios.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Selección requerida", "Seleccione un servicio de la tabla para avanzar su estado.");
+            return;
+        }
+        try {
+            repository.avanzarEstadoServicio(seleccionado.getCodigoInscripcion());
+            refrescarVista();
+            txtResumen.setText(seleccionado.generarResumenPlan());
+        } catch (ValidacionNegocioException | PersistenciaException e) {
+            mostrarAlerta(Alert.AlertType.WARNING, "No se pudo cambiar el estado", e.getMessage());
+        }
+    }
+
+
+    @FXML
+    public void onEliminarServicio() {
+        ServicioGimnasio seleccionado = tblServicios.getSelectionModel().getSelectedItem();
+        if (seleccionado == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Selección requerida", "Seleccione un servicio de la tabla para eliminar.");
+            return;
+        }
+
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.setTitle("Confirmar eliminación");
+        confirmacion.setHeaderText("¿Eliminar el servicio " + seleccionado.getCodigoInscripcion() + "?");
+        confirmacion.setContentText("Socio: " + seleccionado.getSocio() + " Plan: " + seleccionado.getTipoNombre() + " Esta acción eliminará el registro de la base de datos.");
+
+        Optional<ButtonType> respuesta = confirmacion.showAndWait();
+        if (respuesta.isPresent() && respuesta.get() == ButtonType.OK) {
+            try {
+                repository.eliminarServicio(seleccionado.getCodigoInscripcion());
+                refrescarVista();
+                txtResumen.clear();
+            } catch (ValidacionNegocioException | PersistenciaException e) {
+                mostrarAlerta(Alert.AlertType.ERROR, "Error al eliminar", e.getMessage());
+            }
+        }
+
+    }
+
+    @FXML
+    public void onGenerarReporteGeneral() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== REPORTE DE PLANES CONTRATADOS - GIMNASIO ENERGY === ");
+        sb.append("Total de servicios registrados: ").append(repository.getTotalElementosRegistrados()).append(" ");
+        sb.append(String.format("Suma total valor calculado: $%,d CLP%n", repository.getSumaTotalCostosCLP()));
+        sb.append(String.format("Cupos vigentes (no finalizados) -> Sala Máquinas: %d/20 | Clase Grupal: %d/12 | Entrenamiento Personal: %d/6%n%n",
+                repository.contarActivosPorTipo("SALA_MAQUINAS"),
+                repository.contarActivosPorTipo("CLASE_GRUPAL"),
+                repository.contarActivosPorTipo("ENTRENAMIENTO_PERSONAL")));
+
+        for (ServicioGimnasio s : repository.listarTodos()) {
+            sb.append("• ").append(s.generarResumenPlan())
+                    .append(" | Horas estimadas: ").append(s.calcularHorasMensualesEstimadas()).append(" hrs/mes");
+        }
+        txtResumen.setText(sb.toString());
+    }
+
+    private void refrescarVista() {
+        listaMaestra.setAll(repository.listarTodos());
+        aplicarFiltroTiempoReal(txtBuscar.getText());
+        tblServicios.refresh();
+
+
+        lblTotalRegistrados.setText("Elementos registrados: " + repository.getTotalElementosRegistrados());
+        lblSumaTotalCLP.setText(String.format("Suma total: $%,d CLP", repository.getSumaTotalCostosCLP()));
+        lblCuposActivos.setText(String.format("Cupos vigentes: Sala %d/20 | Grupal %d/12 | Personal %d/6",
+                repository.contarActivosPorTipo("SALA_MAQUINAS"),
+                repository.contarActivosPorTipo("CLASE_GRUPAL"),
+                repository.contarActivosPorTipo("ENTRENAMIENTO_PERSONAL")));
+    }
+
+    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
+        Alert alert = new Alert(tipo);
+        alert.setTitle(titulo);
+        alert.setHeaderText(null);
+        alert.setContentText(mensaje);
+        alert.showAndWait();
+    }
+}
