@@ -26,4 +26,31 @@ public abstract class ServicioGimnasio implements Planificable {
             throw new ValidacionNegocioException("Código inválido: debe tener formato GE-XXXX con 4 dígitos (ej. GE-0101, GE-4820).");
         }
 
+        this.codigoInscripcion = codigoInscripcion.trim().toUpperCase();
+        setSocio(socio);
+        setDuracionMeses(duracionMeses);
+        setJornadaAcceso(jornadaAcceso);
+        this.evaluacionFisica = evaluacionFisica;
+        this.estado = ESTADOS_ORDENADOS.get(0); // Siempre inicia en "Inscrito" (C6)
+        recalcularCostoBase();
+    }
 
+    public final void recalcularCostoBase() {
+        int total = calcularSubtotalSinDescuentoCantidad();
+        if (evaluacionFisica) {
+            total += COSTO_EVALUACION_FISICA;
+        }
+        this.costoCalculado = total;
+    }
+
+
+    public void aplicarDescuentoCantidad(boolean aplicaDescuentoDiezPorCiento) {
+        aplicarDescuentoCantidad(aplicaDescuentoDiezPorCiento ? 0.10 : 0.0);
+    }
+
+    public void aplicarDescuentoCantidad(double porcentajeDescuento) {
+        recalcularCostoBase();
+        if (porcentajeDescuento > 0.0) {
+            this.costoCalculado = (int) Math.round(this.costoCalculado * (1.0 - porcentajeDescuento));
+        }
+    }
