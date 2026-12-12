@@ -38,7 +38,41 @@ public class Socio {
 
         return telefono;
     }
+    public void setTelefono(String telefono) {
+        if (telefono == null || !telefono.trim().matches("\\d{9}")) {
+            throw new ValidacionNegocioException("El teléfono debe contener exactamente 9 dígitos numéricos (ej. 987654321).");
+        }
+        this.telefono = telefono.trim();
+    }
 
+    public String getCorreo() {
+        return correo;
+    }
+
+    public void setCorreo(String correo) {
+        if (correo == null || !correo.trim().matches("^[^@\s]+@[^@\s]+\\.[^@\s]+$")) {
+            throw new ValidacionNegocioException("El correo electrónico ingresado no tiene un formato válido (ej. socio@correo.cl).");
+        }
+        this.correo = correo.trim();
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Socio socio)) return false;
+        return Objects.equals(rut, socio.rut);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(rut);
+    }
+
+    @Override
+    public String toString() {
+
+        return nombreCompleto + " (" + rut + ")";
+    }
 
 }
 
