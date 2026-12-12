@@ -176,4 +176,66 @@ public class FormularioServicioController {
                 if (socioAsociado == null) {
                     throw new ValidacionNegocioException("Debe seleccionar un socio existente o marcar 'Registrar nuevo socio'.");
                 }
+
             }
+
+
+            String codigo = txtCodigo.getText();
+            String tipo = cmbTipoServicio.getValue();
+            int duracion = spnDuracion.getValue();
+            String jornada = cmbJornada.getValue();
+            boolean evalFisica = chkEvaluacion.isSelected();
+
+            ServicioGimnasio objetoServicio = switch (tipo) {
+                case "Sala de Máquinas" -> new SalaMaquinas(
+                        codigo, socioAsociado, duracion, jornada, evalFisica,
+                        spnDiasSemana.getValue(), cmbNivelAcceso.getValue()
+                );
+                case "Clase Grupal" -> new ClaseGrupal(
+                        codigo, socioAsociado, duracion, jornada, evalFisica,
+                        spnSesionesMensuales.getValue(), cmbDisciplina.getValue()
+                );
+                case "Entrenamiento Personal" -> new EntrenamientoPersonal(
+                        codigo, socioAsociado, duracion, jornada, evalFisica,
+                        spnHorasSemanales.getValue(), cmbObjetivo.getValue()
+                );
+                default -> throw new ValidacionNegocioException("Seleccione un tipo de servicio válido.");
+            };
+
+            if (servicioOriginal == null) {
+                repository.registrarServicio(objetoServicio, crearSocioNuevo);
+            } else {
+                objetoServicio.setEstado(cmbEstado.getValue());
+                repository.editarServicio(objetoServicio);
+            }
+
+            this.servicioProcesado = objetoServicio;
+            this.guardadoExitoso = true;
+            cerrarVentana();
+        } catch (ValidacionNegocioException | PersistenciaException e) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Validación de datos");
+            alert.setHeaderText("No se pudo guardar el registro");
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+        }
+    }
+
+    @FXML
+    public void onCancelar() {
+        cerrarVentana();
+    }
+
+    private void cerrarVentana() {
+        Stage stage = (Stage) txtCodigo.getScene().getWindow();
+        stage.close();
+    }
+
+    public boolean isGuardadoExitoso() {
+        return guardadoExitoso;
+    }
+
+    public ServicioGimnasio getServicioProcesado() {
+        return servicioProcesado;
+    }
+}
