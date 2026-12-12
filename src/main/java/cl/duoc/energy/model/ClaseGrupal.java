@@ -85,9 +85,5 @@ public class ClaseGrupal extends ServicioGimnasio {
         this.disciplina = disciplina.trim();
         recalcularCostoBase();
     }
-
-
-
-
 }
 
