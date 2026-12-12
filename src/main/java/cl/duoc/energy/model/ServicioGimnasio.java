@@ -85,3 +85,53 @@ public abstract class ServicioGimnasio implements Planificable {
         }
         this.socio = socio;
     }
+
+
+
+    public int getDuracionMeses() {
+        return duracionMeses;
+    }
+
+    public void setDuracionMeses(int duracionMeses) {
+        if (duracionMeses < 1 || duracionMeses > 12) {
+            throw new ValidacionNegocioException("La duración en meses debe estar entre 1 y 12.");
+        }
+        this.duracionMeses = duracionMeses;
+        recalcularCostoBase();
+    }
+
+    public String getJornadaAcceso() {
+        return jornadaAcceso;
+    }
+
+    public void setJornadaAcceso(String jornadaAcceso) {
+        if (jornadaAcceso == null || !JORNADAS_VALIDAS.contains(jornadaAcceso)) {
+            throw new ValidacionNegocioException("Jornada inválida: seleccione Mañana, Tarde o Full.");
+        }
+        this.jornadaAcceso = jornadaAcceso;
+    }
+
+    public boolean isEvaluacionFisica() {
+        return evaluacionFisica;
+    }
+
+    public void setEvaluacionFisica(boolean evaluacionFisica) {
+        this.evaluacionFisica = evaluacionFisica;
+        recalcularCostoBase();
+    }
+
+    public String getEstado() {
+        return estado;
+    }
+
+    public void setEstado(String estado) {
+        if (estado == null || !ESTADOS_ORDENADOS.contains(estado)) {
+            throw new ValidacionNegocioException("Estado inválido: seleccione Inscrito, Activo o Finalizado.");
+        }
+        this.estado = estado;
+    }
+
+    public int getCostoCalculado() {
+        return costoCalculado;
+    }
+}
