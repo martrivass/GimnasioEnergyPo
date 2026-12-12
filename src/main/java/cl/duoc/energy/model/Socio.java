@@ -17,5 +17,28 @@ public class Socio {
         setTelefono(telefono);
         setCorreo(correo);
     }
+    public String getRut() {
 
+         return rut;
+    }
+
+    public String getNombreCompleto() {
+
+        return nombreCompleto;
+    }
+
+    public void setNombreCompleto(String nombreCompleto) {
+        if (nombreCompleto == null || nombreCompleto.isBlank()) {
+            throw new ValidacionNegocioException("El nombre completo del socio no puede quedar vacío.");
+        }
+        this.nombreCompleto = nombreCompleto.trim();
+    }
+
+    public String getTelefono() {
+
+        return telefono;
+    }
+
+
+}
 
