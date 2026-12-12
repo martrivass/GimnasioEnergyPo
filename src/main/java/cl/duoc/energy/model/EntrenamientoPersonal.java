@@ -37,3 +37,52 @@ public class EntrenamientoPersonal extends ServicioGimnasio {
         return horasSemanales * 4;
     }
 
+    @Override
+    public String generarResumenPlan() {
+        return String.format(
+                "[%s] Entrenamiento Personal (%s) | Socio: %s | %d hrs/sem | %d meses | Jornada: %s | Eval. Física: %s | Estado: %s | Total: $%,d CLP",
+                getCodigoInscripcion(), objetivo, getSocio().getNombreCompleto(),
+                horasSemanales, getDuracionMeses(), getJornadaAcceso(),
+                isEvaluacionFisica() ? "Sí" : "No", getEstado(), getCostoCalculado()
+        );
+    }
+
+    @Override
+    public String getTipoServicio() {
+        return "ENTRENAMIENTO_PERSONAL";
+    }
+
+    @Override
+    public String getTipoNombre() {
+        return "Entrenamiento Personal";
+    }
+
+    @Override
+    public String getDetalleEspecifico() {
+        return horasSemanales + " hrs/sem - " + objetivo;
+    }
+
+    public int getHorasSemanales() {
+        return horasSemanales;
+    }
+
+    public void setHorasSemanales(int horasSemanales) {
+        if (horasSemanales < 1 || horasSemanales > 20) {
+            throw new ValidacionNegocioException("Para Entrenamiento Personal, las horas semanales deben estar entre 1 y 20.");
+        }
+        this.horasSemanales = horasSemanales;
+        recalcularCostoBase();
+    }
+
+    public String getObjetivo() {
+        return objetivo;
+    }
+
+    public void setObjetivo(String objetivo) {
+        if (objetivo == null || objetivo.isBlank() || !OBJETIVOS_VALIDOS.contains(objetivo.trim())) {
+            throw new ValidacionNegocioException("Objetivo inválido: seleccione Rehabilitación, Hipertrofia, Pérdida de peso o Rendimiento.");
+        }
+        this.objetivo = objetivo.trim();
+        recalcularCostoBase();
+    }
+}

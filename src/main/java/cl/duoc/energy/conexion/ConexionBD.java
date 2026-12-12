@@ -19,9 +19,9 @@ public class ConexionBD {
                 throw new ExceptionInInitializerError("No se encontró el archivo db.properties en resources.");
             }
             props.load(in);
-            URL = props.getProperty("jdbc:mysql://localhost:3306/gimnasio_energy?useSSL=false&server");
-            USER = props.getProperty("root");
-            PASSWORD = props.getProperty("fonoaudiologiaadomicilio2;");
+            URL = props.getProperty("db.url");
+            USER = props.getProperty("db.user");
+            PASSWORD = props.getProperty("db.password");
         } catch (IOException e) {
             throw new ExceptionInInitializerError("Error al leer db.properties: " + e.getMessage());
         }
