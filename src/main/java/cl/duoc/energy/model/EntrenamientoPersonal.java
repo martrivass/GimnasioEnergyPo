@@ -37,3 +37,27 @@ public class EntrenamientoPersonal extends ServicioGimnasio {
         return horasSemanales * 4;
     }
 
+
+    @Override
+    public String generarResumenPlan() {
+        return String.format(
+                "[%s] Entrenamiento Personal (%s) | Socio: %s | %d hrs/sem | %d meses | Jornada: %s | Eval. Física: %s | Estado: %s | Total: $%,d CLP",
+                getCodigoInscripcion(), objetivo, getSocio().getNombreCompleto(),
+                horasSemanales, getDuracionMeses(), getJornadaAcceso(),
+                isEvaluacionFisica() ? "Sí" : "No", getEstado(), getCostoCalculado()
+        );
+    }
+
+    @Override
+    public String getTipoServicio() {
+        return "ENTRENAMIENTO_PERSONAL";
+    }
+
+    @Override
+    public String getTipoNombre() {
+
+        return "Entrenamiento Personal";
+    }
+
+}
+
