@@ -54,3 +54,34 @@ public abstract class ServicioGimnasio implements Planificable {
             this.costoCalculado = (int) Math.round(this.costoCalculado * (1.0 - porcentajeDescuento));
         }
     }
+    protected abstract int calcularSubtotalSinDescuentoCantidad();
+
+    public abstract String getTipoServicio();
+
+    public abstract String getTipoNombre();
+
+    public abstract String getDetalleEspecifico();
+
+    public void avanzarEstado() {
+        int idx = ESTADOS_ORDENADOS.indexOf(this.estado);
+        if (idx < ESTADOS_ORDENADOS.size() - 1) {
+            this.estado = ESTADOS_ORDENADOS.get(idx + 1);
+        } else {
+            throw new ValidacionNegocioException("El servicio ya se encuentra en el último estado (Finalizado).");
+        }
+    }
+
+    public String getCodigoInscripcion() {
+        return codigoInscripcion;
+    }
+
+    public Socio getSocio() {
+        return socio;
+    }
+
+    public void setSocio(Socio socio) {
+        if (socio == null) {
+            throw new ValidacionNegocioException("Debe seleccionar o registrar un socio válido.");
+        }
+        this.socio = socio;
+    }
